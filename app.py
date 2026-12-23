@@ -36,11 +36,27 @@ class ElderFriendlyApp:
 
         # Папки вкладки 1 (Поиск и распаковка)
         self.search_dir = ""
-        self.save_dir = os.path.join(os.path.expanduser("~"), "Распакованные_файлы")
+        self.save_dir = r"D:\Книги"
+
+        # Если диск D существует — сразу создаём папку D:\Книги
+        try:
+            if os.path.exists("D:\\"):
+                os.makedirs(self.save_dir, exist_ok=True)
+        except OSError:
+            pass
 
         # Папки вкладки 2 (Перекинуть в электронную книгу)
         self.transfer_source_dir = ""   # откуда (папка)
         self.transfer_ebook_dir = ""    # куда (папка электронной книги)
+
+        # Демо-база для вкладки поиска (если папка не выбрана)
+        self.demo_database = [
+            {"author": "Иванов Иван Иванович", "title": "Документация по дому", "file": "ivanov_docs.zip"},
+            {"author": "Иванов Иван Иванович", "title": "Фотографии семьи", "file": "ivanov_photo.rar"},
+            {"author": "Петров Пётр Петрович", "title": "Отчёт за 2025 год", "file": "petrov_report.zip"},
+            {"author": "Сидорова Анна Сергеевна", "title": "Рецепты и кулинария", "file": "sidorova_recipes.7z"},
+            {"author": "Смирнов Алексей Викторович", "title": "Инструкции к технике", "file": "smirnov_manual.zip"},
+        ]
 
         self.current_results = []
         self.all_transfer_files = []   # все файлы из выбранной папки (без вложенных)
@@ -427,7 +443,7 @@ class ElderFriendlyApp:
             command=clear_search
         ).pack(side="right")
 
-        # ---- ТАБЛИЦА ФАЙЛОВ (без колонки "Папка") ----
+        # ---- ТАБЛИЦА ФАЙЛОВ ----
         t_frame = tk.Frame(list_card, bg=self.bg_card)
         t_frame.grid(row=2, column=0, sticky="nsew", padx=20)
 
@@ -860,7 +876,6 @@ class ElderFriendlyApp:
             try:
                 if entry.is_file():
                     files_only.append(entry)
-                # Папки игнорируем — вложенность не нужна
             except OSError:
                 continue
 
